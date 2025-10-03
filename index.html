@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulário de Contato</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: rgb(255, 255, 255);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgb(129, 129, 129);
+            max-width: 600px;
+            width: 100%;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input[type="text"],
+        input[type="email"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: 2px solid #007bff;
+            border-color: #007bff;
+        }
+        .checkbox-container {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        input[type="checkbox"] {
+            width: auto;
+            margin-right: 10px;
+            margin-top: 2px;
+            margin-bottom: 0;
+        }
+        .checkbox-label {
+            flex: 1;
+            font-weight: normal;
+        }
+        .checkbox-hint {
+            font-size: 14px;
+            color: #666;
+            margin-left: 30px;
+            display: block;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        button:hover:not(:disabled) {
+            background-color: #0056b3;
+        }
+        #thanksMessage {
+            display: none;
+            padding: 15px;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 4px;
+            margin-top: 20px;
+            text-align: center;
+            color: #155724;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+        #thanksMessage.show {
+            display: block;
+            opacity: 1;
+        }
+        .error {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: -10px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            .checkbox-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .checkbox-hint {
+                margin-left: 0;
+                margin-top: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Formulário de Contato</h1>
+        <form id="contactForm">
+            <label for="name">Nome:</label>
+            <input type="text" id="name" name="name" required>
+
+            <label for="email">E-mail:</label>
+            <input type="email" id="email" name="email" required>
+            <div class="error" id="emailError">Por favor, insira um e-mail válido (ex: nome@exemplo.com).</div>
+
+            <label for="subject">Assunto:</label>
+            <select id="subject" name="subject" required>
+                <option value="">Selecione um assunto</option>
+                <option value="suporte">Suporte</option>
+                <option value="duvida">Dúvida</option>
+                <option value="sugestao">Sugestão</option>
+            </select>
+
+            <label for="message">Mensagem:</label>
+            <textarea id="message" name="message" required placeholder="Digite sua mensagem aqui..."></textarea>
+
+            <div class="checkbox-container">
+                <input type="checkbox" id="confirm" name="confirm">
+                <label for="confirm" class="checkbox-label">Confirmo que li e aceito os termos de uso.</label>
+                <div class="checkbox-hint">Marque esta caixa para habilitar o botão de envio.</div>
+            </div>
+
+            <button type="submit" id="submitBtn" disabled>Enviar</button>
+        </form>
+        <div id="thanksMessage" role="status" aria-live="assertive" tabindex="-1">
+            <p>Obrigado pelo seu contato! Sua mensagem foi enviada com sucesso. Entraremos em contato em breve.</p>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('contactForm');
+        const checkbox = document.getElementById('confirm');
+        const submitBtn = document.getElementById('submitBtn');
+        const thanksMessage = document.getElementById('thanksMessage');
+        const emailInput = document.getElementById('email');
+        const emailError = document.getElementById('emailError');
+
+        // Habilitar/desabilitar botão baseado no checkbox
+        checkbox.addEventListener('change', function() {
+            submitBtn.disabled = !this.checked;
+            if (this.checked) {
+                submitBtn.focus(); // Foco no botão ao marcar
+            }
+        });
+
+        // Validação personalizada para e-mail (além da nativa)
+        emailInput.addEventListener('blur', function() {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (this.value && !emailRegex.test(this.value)) {
+                this.setCustomValidity('Por favor, insira um e-mail válido (ex: nome@exemplo.com).');
+                emailError.style.display = 'block';
+            } else {
+                this.setCustomValidity('');
+                emailError.style.display = 'none';
+            }
+        });
+
+        emailInput.addEventListener('input', function() {
+            // Limpa erro ao digitar
+            if (emailError.style.display === 'block') {
+                emailError.style.display = 'none';
+            }
+        });
+
+        // Interceptar envio do formulário
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Verificar se o formulário é válido (validação nativa + custom)
+            if (!form.checkValidity()) {
+                form.reportValidity(); // Mostra erros nativos do navegador
+                return;
+            }
+
+            // Simular envio (sem recarregar) - APENAS AQUI A MENSAGEM APARECE
+            form.reset();
+            submitBtn.disabled = true;
+            checkbox.checked = false;
+            thanksMessage.classList.add('show'); // Exibe com transição suave
+            thanksMessage.focus(); // Anuncia para leitores de tela
+        });
+    </script>
+</body>
+</html>
